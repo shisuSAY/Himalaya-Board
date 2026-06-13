@@ -7,8 +7,10 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +21,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -271,24 +277,42 @@ fun HimalayanSkyBanner(
             drawPrayerFlags(w, h, waveOffset)
         }
 
-        // Layer overlay for brand title
-        Column(
+        // Layer overlay for brand title & logo
+        Row(
             modifier = Modifier
+                .fillMaxWidth()
                 .align(Alignment.CenterStart)
-                .padding(start = 24.dp, top = 24.dp)
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = titleText,
-                style = MaterialTheme.typography.headlineLarge,
-                color = Color.White,
-                fontSize = 28.sp,
-                letterSpacing = 2.sp
-            )
-            Text(
-                text = subtitleText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = TiharMarigold,
-                fontSize = 14.sp
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = titleText,
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = Color.White,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 2.sp
+                )
+                Text(
+                    text = subtitleText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TiharMarigold,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            
+            // Central Logo circular display
+            Image(
+                painter = painterResource(id = com.example.R.drawable.img_himalaya_logo),
+                contentDescription = "Himalaya Board Logo",
+                modifier = Modifier
+                    .size(68.dp)
+                    .clip(CircleShape)
+                    .border(2.5.dp, TiharMarigold, CircleShape),
+                contentScale = ContentScale.Crop
             )
         }
     }

@@ -39,6 +39,8 @@ enum class GameScreen {
     SUDOKU,
     MARRIAGE,
     CHESS,
+    CARROM,
+    CHECKERS,
     PROFILE,
     STORE,
     LEADERBOARD
@@ -69,9 +71,14 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            var showSplash by remember { mutableStateOf(true) }
+
             MyApplicationTheme(selectedTheme = progress.selectedTheme) {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                if (showSplash) {
+                    com.example.core.ui.HimalayaSplashScreen(onTimeout = { showSplash = false })
+                } else {
+                    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
                         when (currentScreen) {
                             GameScreen.HUB -> {
                                 MainHubScreen(
@@ -85,6 +92,8 @@ class MainActivity : ComponentActivity() {
                                             "sudoku" -> navigateTo(GameScreen.SUDOKU)
                                             "marriage" -> navigateTo(GameScreen.MARRIAGE)
                                             "chess" -> navigateTo(GameScreen.CHESS)
+                                            "carrom" -> navigateTo(GameScreen.CARROM)
+                                            "checkers" -> navigateTo(GameScreen.CHECKERS)
                                         }
                                     },
                                     onNavigateToProfile = { navigateTo(GameScreen.PROFILE) },
@@ -162,6 +171,26 @@ class MainActivity : ComponentActivity() {
                                     }
                                 )
                             }
+
+                            GameScreen.CARROM -> {
+                                com.example.games.carrom.CarromBoardScreen(
+                                    onBack = { navigateBack() },
+                                    onGameFinished = { reward ->
+                                        viewModel.registerWin("carrom", reward)
+                                        navigateBack()
+                                    }
+                                )
+                            }
+
+                            GameScreen.CHECKERS -> {
+                                com.example.games.checkers.CheckersBoardScreen(
+                                    onBack = { navigateBack() },
+                                    onGameFinished = { reward ->
+                                        viewModel.registerWin("checkers", reward)
+                                        navigateBack()
+                                    }
+                                )
+                            }
                             
                             GameScreen.PROFILE -> {
                                 ProfileScreen(
@@ -185,6 +214,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                }
                 }
             }
         }

@@ -190,6 +190,7 @@ fun LudoBoardScreen(
         }
     }
 
+    val context = androidx.compose.ui.platform.LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
     fun rollDiceManual() {
@@ -212,6 +213,7 @@ fun LudoBoardScreen(
             currentDiceRoll = roll
             isRolling = false
             statusMessage = "You rolled a $roll! 🎲"
+            com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.DICE_ROLL)
             
             delay(500)
             
@@ -224,11 +226,13 @@ fun LudoBoardScreen(
                     p
                 }
             }
+            com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.MOVE_SUCCESS)
             
             // Winner check
             val winner = players.firstOrNull { it.tokenPosition == 57 }
             if (winner != null) {
                 statusMessage = "YOU WIN! Congratulations!"
+                com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.GAME_WIN)
                 onGameFinished(350)
             } else {
                 // Next player

@@ -65,6 +65,7 @@ fun SnakesLaddersBoardScreen(
     onGameFinished: (coinsReward: Int) -> Unit,
     viewModel: com.example.core.ui.GameHubViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val progressFlow = viewModel.userProgress.collectAsState(initial = com.example.core.data.UserProgress())
     val progress = progressFlow.value
 
@@ -159,6 +160,7 @@ fun SnakesLaddersBoardScreen(
 
             if (aiPosition == 100) {
                 actionLog = "Game Over. Sherpa Guide (AI) wins!"
+                com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.GAME_LOSE)
                 delay(1200)
                 onGameFinished(50)
             } else {
@@ -187,13 +189,16 @@ fun SnakesLaddersBoardScreen(
             )
             currentRoll = roll
             isRolling = false
+            com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.DICE_ROLL)
             
             var nextPos = playerPosition + roll
             if (nextPos > 100) {
                 actionLog = "You rolled a $roll but need exact points to reach 100. Still on $playerPosition."
+                com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.ERROR_INVALID)
             } else {
                 playerPosition = nextPos
                 actionLog = "You rolled a $roll and advanced to block $nextPos!"
+                com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.MOVE_SUCCESS)
                 delay(800)
                 
                 // Check Ladder
@@ -201,6 +206,7 @@ fun SnakesLaddersBoardScreen(
                     val ladderEnd = ladders[nextPos]!!
                     playerPosition = ladderEnd
                     actionLog = "Auspicious! You scaled Temple Stairs from $nextPos up to $ladderEnd! 🪜"
+                    com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.GAME_WIN) // Double pulse for success climbs!
                     delay(800)
                 }
                 // Check Snakely
@@ -208,12 +214,14 @@ fun SnakesLaddersBoardScreen(
                     val snakeEnd = snakes[nextPos]!!
                     playerPosition = snakeEnd
                     actionLog = "Watch out! Holy Naga slid you down from $nextPos to $snakeEnd! 🐍"
+                    com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.ERROR_INVALID) // Warning vibration
                     delay(800)
                 }
             }
 
             if (playerPosition == 100) {
                 actionLog = "JAI HO! You won first prize! 🎉🏆"
+                com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.GAME_WIN)
                 delay(1500)
                 onGameFinished(300)
             } else {

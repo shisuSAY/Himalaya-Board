@@ -111,8 +111,11 @@ fun ProfileScreen(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2332))
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .border(1.5.dp, TiharMarigold, RoundedCornerShape(12.dp)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF131F35)),
+            shape = RoundedCornerShape(12.dp),
+            elevation = CardDefaults.cardElevation(6.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -172,28 +175,43 @@ fun ProfileScreen(
                                 viewModel.selectAvatar(progress.selectedAvatar) // triggers flow update
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32))
+                        colors = ButtonDefaults.buttonColors(containerColor = KathmanduCrimson),
+                        modifier = Modifier.border(1.2.dp, TiharMarigold, RoundedCornerShape(50))
                     ) {
-                        Icon(Icons.Default.Check, contentDescription = "Save")
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Save Name")
+                        Icon(Icons.Default.Check, contentDescription = "Save", tint = TiharMarigold)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Save Name (प्रवेश)", color = Color.White, fontWeight = FontWeight.Bold)
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Level indicator
+                // Level indicator with golden circular borders
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Level (तह)", color = TiharMarigold, fontSize = 12.sp)
-                        Text(progress.level.toString(), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .background(Color(0xFF09111E), RoundedCornerShape(12.dp))
+                            .border(1.2.dp, TiharMarigold, RoundedCornerShape(12.dp))
+                            .padding(horizontal = 24.dp, vertical = 12.dp)
+                    ) {
+                        Text("Level (तह)", color = TiharMarigold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(progress.level.toString(), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
                     }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Coins (सिक्का)", color = TiharMarigold, fontSize = 12.sp)
-                        Text(progress.coins.toString(), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .background(Color(0xFF09111E), RoundedCornerShape(12.dp))
+                            .border(1.2.dp, TiharMarigold, RoundedCornerShape(12.dp))
+                            .padding(horizontal = 24.dp, vertical = 12.dp)
+                    ) {
+                        Text("Coins (सिक्का)", color = TiharMarigold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(progress.coins.toString(), color = Color(0xFFFFD54F), fontSize = 24.sp, fontWeight = FontWeight.Black)
                     }
                 }
             }
@@ -210,8 +228,10 @@ fun ProfileScreen(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF151D2A))
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .border(1.5.dp, TiharMarigold, RoundedCornerShape(12.dp)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF131F35)),
+            shape = RoundedCornerShape(12.dp)
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 val skinsList = listOf(
@@ -290,8 +310,10 @@ fun ProfileScreen(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF151D2A))
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .border(1.5.dp, TiharMarigold, RoundedCornerShape(12.dp)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF131F35)),
+            shape = RoundedCornerShape(12.dp)
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 // Large text

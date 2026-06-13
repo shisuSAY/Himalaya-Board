@@ -108,7 +108,9 @@ fun MainHubScreen(
         BoardGameItem("tictactoe", "TRISHUL & DAMRU", "त्रिशूल र डमरु", "🔱", "Alignment Grid", "2 Players"),
         BoardGameItem("sudoku", "HIMALAYA SUDOKU", "सुडोकु", "🧩", "Grid Puzzle", "Single Player"),
         BoardGameItem("marriage", "MARRIAGE DECK", "म्यारिज", "🃏", "Card Practice", "Single Player"),
-        BoardGameItem("chess", "COURT CHESS", "बुद्धिचाल", "👑", "Strategy Board", "2 Players")
+        BoardGameItem("chess", "COURT CHESS", "बुद्धिचाल", "👑", "Strategy Board", "2 Players"),
+        BoardGameItem("carrom", "HIMALAYA CARROM", "क्यारम", "🎯", "Classic Slider", "2 Players"),
+        BoardGameItem("checkers", "ROYAL CHECKERS", "चेकर्स", "🏁", "Strategy Board", "2 Players")
     )
 
     Column(
@@ -184,19 +186,30 @@ fun MainHubScreen(
             Card(
                 modifier = Modifier
                     .weight(1f)
-                    .clickable { onNavigateToStore() },
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF241C1A)),
-                elevation = CardDefaults.cardElevation(4.dp)
+                    .clickable { onNavigateToStore() }
+                    .border(1.5.dp, TiharMarigold, RoundedCornerShape(12.dp)),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF131F35)),
+                elevation = CardDefaults.cardElevation(4.dp),
+                shape = RoundedCornerShape(12.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.ShoppingBag, contentDescription = "Shop", tint = KathmanduCrimson)
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(KathmanduCrimson)
+                            .border(1.2.dp, TiharMarigold, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.ShoppingBag, contentDescription = "Shop", tint = Color.White, modifier = Modifier.size(18.dp))
+                    }
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
-                        Text("Store (पसल)", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 13.sp)
-                        Text("Buy Topis & Outfits", color = Color.LightGray, fontSize = 10.sp)
+                        Text("Store (पसल)", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 12.sp)
+                        Text("Topis & Outfits", color = Color.LightGray, fontSize = 9.sp)
                     }
                 }
             }
@@ -205,19 +218,30 @@ fun MainHubScreen(
             Card(
                 modifier = Modifier
                     .weight(1f)
-                    .clickable { onNavigateToLeaderboard() },
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF18222E)),
-                elevation = CardDefaults.cardElevation(4.dp)
+                    .clickable { onNavigateToLeaderboard() }
+                    .border(1.5.dp, TiharMarigold, RoundedCornerShape(12.dp)),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF131F35)),
+                elevation = CardDefaults.cardElevation(4.dp),
+                shape = RoundedCornerShape(12.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.EmojiEvents, contentDescription = "Leaderboard", tint = TiharMarigold)
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(KathmanduCrimson)
+                            .border(1.2.dp, TiharMarigold, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.EmojiEvents, contentDescription = "Leaderboard", tint = Color.White, modifier = Modifier.size(18.dp))
+                    }
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
-                        Text("Champs (तह)", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 13.sp)
-                        Text("Claim Daily Coins", color = Color.LightGray, fontSize = 10.sp)
+                        Text("Champs (तह)", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 12.sp)
+                        Text("Daily Streak Coins", color = Color.LightGray, fontSize = 9.sp)
                     }
                 }
             }
@@ -227,8 +251,11 @@ fun MainHubScreen(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF151D2A))
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .border(1.5.dp, TiharMarigold, RoundedCornerShape(12.dp)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF131F35)),
+            shape = RoundedCornerShape(12.dp),
+            elevation = CardDefaults.cardElevation(6.dp)
         ) {
             Row(
                 modifier = Modifier
@@ -317,8 +344,8 @@ fun GridGameCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .border(1.2.dp, TiharMarigold.copy(alpha = 0.5f), RoundedCornerShape(16.dp)),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2332)),
+            .border(1.8.dp, TiharMarigold, RoundedCornerShape(16.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF131F35)),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(8.dp)
     ) {

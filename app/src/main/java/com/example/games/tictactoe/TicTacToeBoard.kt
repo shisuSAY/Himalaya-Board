@@ -58,6 +58,7 @@ fun TicTacToeBoardScreen(
     onGameFinished: (coinsReward: Int) -> Unit,
     viewModel: com.example.core.ui.GameHubViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val progressFlow = viewModel.userProgress.collectAsState(initial = com.example.core.data.UserProgress())
     val progress = progressFlow.value
 
@@ -167,10 +168,12 @@ fun TicTacToeBoardScreen(
                     winningIndices = indices
                     winnerMessage = "Shiva Opponent ($opponentSymbol) won!"
                     statusMessage = "Defeat! Try again to earn coins."
+                    com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.GAME_LOSE)
                     onGameFinished(50)
                 } else if (nextBoard.none { it.isEmpty() }) {
                     winnerMessage = "It's a peace draw! 🤝"
                     statusMessage = "Draw! Both players fought well."
+                    com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.UI_CLICK)  // Draw is mild click
                     onGameFinished(100)
                 } else {
                     isUserTurn = true
@@ -181,21 +184,29 @@ fun TicTacToeBoardScreen(
     }
 
     fun makeMove(index: Int) {
-        if (winnerMessage != null || board[index].isNotEmpty() || (!isUserTurn && useAI)) return
+        if (winnerMessage != null) return
+        if (board[index].isNotEmpty() || (!isUserTurn && useAI)) {
+            com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.ERROR_INVALID)
+            return
+        }
 
         val nextBoard = board.toMutableList()
         nextBoard[index] = if (isUserTurn) userSymbol else opponentSymbol
         board = nextBoard
+        com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.MOVE_SUCCESS)
 
         val (winner, indices) = checkWinner(nextBoard)
         if (winner != null) {
             winningIndices = indices
             winnerMessage = if (isUserTurn) "You ($userSymbol) Win! 🏆" else "Opponent ($opponentSymbol) Wins!"
             statusMessage = if (isUserTurn) "Victory! You earned bonus coins." else "Defeat!"
+            val hapticEvent = if (isUserTurn) com.example.core.ui.GameHapticEvent.GAME_WIN else com.example.core.ui.GameHapticEvent.GAME_LOSE
+            com.example.core.ui.HapticHelper.trigger(context, hapticEvent)
             onGameFinished(if (isUserTurn) 200 else 50)
         } else if (nextBoard.none { it.isEmpty() }) {
             winnerMessage = "It's a peace draw! 🤝"
             statusMessage = "A peaceful draw!"
+            com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.UI_CLICK)
             onGameFinished(100)
         } else {
             isUserTurn = !isUserTurn

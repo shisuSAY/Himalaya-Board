@@ -55,6 +55,7 @@ fun SudokuBoardScreen(
     onBack: () -> Unit,
     onGameFinished: (coinsReward: Int) -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     // 1-9 formatting mappings and Nepali translations
     val nepaliDigits = listOf("", "१", "२", "३", "४", "५", "६", "७", "८", "९")
     var useNepaliNumerals by remember { mutableStateOf(true) }
@@ -105,11 +106,15 @@ fun SudokuBoardScreen(
     }
 
     fun enterNumber(num: Int) {
-        if (selectedRow == -1 || selectedCol == -1) return
+        if (selectedRow == -1 || selectedCol == -1) {
+            com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.ERROR_INVALID)
+            return
+        }
         
         // Cannot change prefilled values
         if (originalGrid[selectedRow][selectedCol] != 0) {
             statusMessage = "Cannot change prefilled original blocks."
+            com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.ERROR_INVALID)
             return
         }
 
@@ -117,6 +122,7 @@ fun SudokuBoardScreen(
         updated[selectedRow][selectedCol] = num
         currentGrid = updated
         statusMessage = "Entered ${if (useNepaliNumerals) nepaliDigits[num] else num.toString()}."
+        com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.MOVE_SUCCESS)
     }
 
     fun verifyBoard() {
@@ -136,11 +142,14 @@ fun SudokuBoardScreen(
 
         if (completed && matches) {
             statusMessage = "Excellent! Perfect Sudoku Solver. Winner! 🎉"
+            com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.GAME_WIN)
             onGameFinished(300)
         } else if (!completed) {
             statusMessage = "Some blocks are still empty. Please complete them."
+            com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.ERROR_INVALID)
         } else {
             statusMessage = "The Sudoku has some errors. Please check and correct them!"
+            com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.ERROR_INVALID)
         }
     }
 

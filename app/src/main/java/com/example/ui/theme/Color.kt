@@ -13,8 +13,8 @@ val Pink40 = Color(0xFF7D5260)
 // Himalaya Board Traditional Nepali Theme Colors
 val KathmanduCrimson = Color(0xFFC62828) // Dashain Red / Vermillion Tika
 val TiharMarigold = Color(0xFFFFA000) // Tihar Garland Gold
-val HimalayaSlateDark = Color(0xFF0F151E) // Mountain Slate Shadow Background
-val HimalayaSlateLight = Color(0xFF1A2332) // Soft Mountain Surface
+val HimalayaSlateDark = Color(0xFF09111E) // Premium deep blue background
+val HimalayaSlateLight = Color(0xFF131F35) // Elegant metallic slate blue surface
 val RhododendronGreen = Color(0xFF2E7D32) // Forest national flower green
 val MtEverestBlue = Color(0xFF0288D1) // Deep blue sky above Everest
 val GoldenPinnacle = Color(0xFFFFD54F) // Temple spire glowing golden yellow

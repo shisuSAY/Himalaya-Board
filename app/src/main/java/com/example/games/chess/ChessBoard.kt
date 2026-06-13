@@ -59,6 +59,7 @@ fun ChessBoardScreen(
     onBack: () -> Unit,
     onGameFinished: (coinsReward: Int) -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var board by remember {
         mutableStateOf(generateInitialChessBoard())
     }
@@ -82,14 +83,17 @@ fun ChessBoardScreen(
             if (clickedPiece != null && clickedPiece.isRed == redTurn) {
                 selectedIdx = index
                 statusMessage = "Selected ${clickedPiece.name}. Select destination block."
+                com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.UI_CLICK)
             } else if (clickedPiece != null) {
                 statusMessage = "It's ${if (redTurn) "Red" else "Gold"} players Turn!"
+                com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.ERROR_INVALID)
             }
         } else {
             val fromPiece = board[selectedIdx]!!
             if (index == selectedIdx) {
                 selectedIdx = -1
                 statusMessage = "Deselected."
+                com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.UI_CLICK)
                 return
             }
 
@@ -108,10 +112,14 @@ fun ChessBoardScreen(
                         "${if (redTurn) "Red" else "Gold"} Turn takes over."
                 if (clickedPiece.name == "Raja") {
                     statusMessage = "THE RAJA CAPTURED! MATCH WINNER! 🎉"
+                    com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.GAME_WIN)
                     onGameFinished(350)
+                } else {
+                    com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.GAME_WIN) // Celebration double click
                 }
             } else {
                 statusMessage = "${if (redTurn) "Red" else "Gold"} players Turn."
+                com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.MOVE_SUCCESS)
             }
         }
     }

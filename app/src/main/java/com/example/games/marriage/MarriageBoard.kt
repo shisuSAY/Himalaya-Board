@@ -59,6 +59,7 @@ fun MarriageBoardScreen(
     onBack: () -> Unit,
     onGameFinished: (coinsReward: Int) -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var selectedCards by remember { mutableStateOf<List<MarriageCard>>(emptyList()) }
     var currentMaalPoint by remember { mutableIntStateOf(0) }
     var statusMessage by remember { mutableStateOf("Combine 3 cards to check if they form a Tunnela, Sequence, or Maal!") }
@@ -120,12 +121,14 @@ fun MarriageBoardScreen(
     fun selectCard(card: MarriageCard) {
         if (selectedCards.contains(card)) {
             selectedCards = selectedCards.filter { it != card }
+            com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.UI_CLICK)
         } else {
             if (selectedCards.size >= 3) {
                 selectedCards = listOf(card)
             } else {
                 selectedCards = selectedCards + card
             }
+            com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.UI_CLICK)
         }
 
         if (selectedCards.size == 3) {
@@ -134,7 +137,10 @@ fun MarriageBoardScreen(
             statusMessage = "$desc (Points: $pts)"
             
             if (pts > 0) {
+                com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.GAME_WIN)
                 onGameFinished(pts * 10)
+            } else {
+                com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.ERROR_INVALID)
             }
         } else {
             statusMessage = "Add ${3 - selectedCards.size} more card(s) to verify combo."

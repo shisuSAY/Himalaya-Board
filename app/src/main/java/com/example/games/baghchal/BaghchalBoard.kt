@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.PlayArrow
@@ -71,6 +72,7 @@ fun BaghchalBoardScreen(
     onGameFinished: (coinsReward: Int) -> Unit,
     viewModel: com.example.core.ui.GameHubViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val progressFlow = viewModel.userProgress.collectAsState(initial = com.example.core.data.UserProgress())
     val progress = progressFlow.value
 
@@ -121,6 +123,9 @@ fun BaghchalBoardScreen(
             // Game Finished
             val winner = state.winningPiece
             val userWon = (winner == Piece.GOAT && userIsGoat) || (winner == Piece.TIGER && !userIsGoat)
+            val hapticEvent = if (userWon) com.example.core.ui.GameHapticEvent.GAME_WIN else com.example.core.ui.GameHapticEvent.GAME_LOSE
+            com.example.core.ui.HapticHelper.trigger(context, hapticEvent)
+            
             val baseReward = if (userWon) 250 else 50
             onGameFinished(baseReward)
         }
@@ -298,25 +303,42 @@ fun BaghchalBoardScreen(
                         if (tutorialStep > 0) {
                             Button(
                                 onClick = { tutorialStep-- },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color.DarkGray)
+                                colors = ButtonDefaults.buttonColors(containerColor = KathmanduCrimson),
+                                modifier = Modifier.border(1.dp, TiharMarigold, RoundedCornerShape(50))
                             ) {
-                                Text("Prev")
+                                Icon(
+                                    imageVector = Icons.Default.ArrowBack,
+                                    contentDescription = "Prev",
+                                    tint = TiharMarigold,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Prev", color = Color.White)
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                         }
                         if (tutorialStep < tutorialLessons.size - 1) {
                             Button(
                                 onClick = { tutorialStep++ },
-                                colors = ButtonDefaults.buttonColors(containerColor = KathmanduCrimson)
+                                colors = ButtonDefaults.buttonColors(containerColor = KathmanduCrimson),
+                                modifier = Modifier.border(1.dp, TiharMarigold, RoundedCornerShape(50))
                             ) {
-                                Text("Next")
+                                Text("Next", color = Color.White)
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Icon(
+                                    imageVector = Icons.Default.ArrowForward,
+                                    contentDescription = "Next",
+                                    tint = TiharMarigold,
+                                    modifier = Modifier.size(16.dp)
+                                )
                             }
                         } else {
                             Button(
                                 onClick = { showTutorial = false },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32))
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32)),
+                                modifier = Modifier.border(1.dp, TiharMarigold, RoundedCornerShape(50))
                             ) {
-                                Text("Got It!")
+                                Text("Got It!", color = Color.White)
                             }
                         }
                     }
@@ -481,7 +503,24 @@ fun BaghchalBoardScreen(
                                 piece = piece,
                                 isSelected = isSelected,
                                 isValidTarget = isValidTarget,
-                                onClick = { state = BaghchalEngine.handleCellClick(state, index) }
+                                onClick = {
+                                    val oldBoard = state.board
+                                    val oldSel = state.selectedPosition
+                                    val nextState = BaghchalEngine.handleCellClick(state, index)
+                                    if (nextState != state) {
+                                        if (nextState.board != oldBoard) {
+                                            // Actively moved or placed piece
+                                            com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.MOVE_SUCCESS)
+                                        } else if (nextState.selectedPosition != oldSel) {
+                                            // Simply changed selection
+                                            com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.UI_CLICK)
+                                        }
+                                        state = nextState
+                                    } else {
+                                        // Tried invalid cell action click
+                                        com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.ERROR_INVALID)
+                                    }
+                                }
                             )
                         }
                     }
