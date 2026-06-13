@@ -1,5 +1,9 @@
 package com.example.games.baghchal
 
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -106,6 +110,32 @@ fun BaghchalBoardScreen(
         "GOAT Squeezing Phase: Once placed, slide goats to adjacent connected nodes to encircle and trap the Tigers.",
         "Winning Condition: Goats win if ALL 4 tigers cannot move. Tigers win if they hunt/capture 5 goats!"
     )
+
+    // Real Text To Speech vocal auxiliary tutoring engine
+    var voiceOverEnabled by remember { mutableStateOf(false) }
+    val tts = remember {
+        var ttsInstance: android.speech.tts.TextToSpeech? = null
+        ttsInstance = android.speech.tts.TextToSpeech(context) { status ->
+            if (status == android.speech.tts.TextToSpeech.SUCCESS) {
+                ttsInstance?.language = java.util.Locale.US
+            }
+        }
+        ttsInstance
+    }
+    
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose {
+            tts?.shutdown()
+        }
+    }
+
+    LaunchedEffect(tutorialStep, voiceOverEnabled, showTutorial) {
+        if (showTutorial && voiceOverEnabled) {
+            tts?.speak(tutorialLessons[tutorialStep], android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "baghchal_tutorial")
+        } else {
+            tts?.stop()
+        }
+    }
 
     // AI triggers
     LaunchedEffect(state.isGoatTurn, useAI, userIsGoat, state.winningPiece) {
@@ -268,43 +298,114 @@ fun BaghchalBoardScreen(
             }
         }
 
-        // Active Tutorial Panel
+        // Active Tutorial Panel with premium borders and audible voice-over narration controls
         AnimatedVisibility(visible = showTutorial) {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E2633)),
-                elevation = CardDefaults.cardElevation(8.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .border(2.2.dp, TiharMarigold, RoundedCornerShape(16.dp)),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF131F35)),
+                shape = RoundedCornerShape(16.dp),
+                elevation = CardDefaults.cardElevation(12.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Info, contentDescription = "Guide", tint = TiharMarigold)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "How to Play (पाठशाला)",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = TiharMarigold
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Info, contentDescription = "Guide", tint = TiharMarigold)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "How to Play (पाठशाला)",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = TiharMarigold,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        
+                        // Voice-over toggle or pulsing equalizer
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (voiceOverEnabled) {
+                                // Mini reactive animated equalizer wave bars representing voice audio playing!
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(end = 8.dp)
+                                ) {
+                                    val infiniteTransition = rememberInfiniteTransition(label = "eq")
+                                    val ratio1 by infiniteTransition.animateFloat(
+                                        initialValue = 0.2f, targetValue = 0.9f,
+                                        animationSpec = infiniteRepeatable(tween(450), RepeatMode.Reverse),
+                                        label = "v1"
+                                    )
+                                    val ratio2 by infiniteTransition.animateFloat(
+                                        initialValue = 0.8f, targetValue = 0.3f,
+                                        animationSpec = infiniteRepeatable(tween(350), RepeatMode.Reverse),
+                                        label = "v2"
+                                    )
+                                    val ratio3 by infiniteTransition.animateFloat(
+                                        initialValue = 0.4f, targetValue = 0.95f,
+                                        animationSpec = infiniteRepeatable(tween(550), RepeatMode.Reverse),
+                                        label = "v3"
+                                    )
+                                    listOf(ratio1, ratio2, ratio3).forEach { ratio ->
+                                        Canvas(modifier = Modifier.size(width = 3.dp, height = 14.dp)) {
+                                            drawRect(
+                                                color = TiharMarigold,
+                                                topLeft = Offset(0f, size.height * (1f - ratio)),
+                                                size = size.copy(height = size.height * ratio)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            
+                            IconButton(
+                                onClick = { 
+                                    voiceOverEnabled = !voiceOverEnabled 
+                                    com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.UI_CLICK)
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.VolumeUp,
+                                    contentDescription = "Voice Tutor",
+                                    tint = if (voiceOverEnabled) KathmanduCrimson else Color.Gray,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
                     }
+                    
                     Spacer(modifier = Modifier.height(8.dp))
+                    
                     Text(
                         text = tutorialLessons[tutorialStep],
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White
+                        color = Color.White,
+                        lineHeight = 20.sp,
+                        fontWeight = FontWeight.Medium
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    
+                    Spacer(modifier = Modifier.height(14.dp))
+                    
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (tutorialStep > 0) {
                             Button(
-                                onClick = { tutorialStep-- },
+                                onClick = { 
+                                    tutorialStep--
+                                    com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.UI_CLICK)
+                                },
                                 colors = ButtonDefaults.buttonColors(containerColor = KathmanduCrimson),
-                                modifier = Modifier.border(1.dp, TiharMarigold, RoundedCornerShape(50))
+                                modifier = Modifier.border(1.2.dp, TiharMarigold, RoundedCornerShape(50))
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.ArrowBack,
@@ -313,17 +414,20 @@ fun BaghchalBoardScreen(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Prev", color = Color.White)
+                                Text("Prev", color = Color.White, fontWeight = FontWeight.Bold)
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                         }
                         if (tutorialStep < tutorialLessons.size - 1) {
                             Button(
-                                onClick = { tutorialStep++ },
+                                onClick = { 
+                                    tutorialStep++
+                                    com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.UI_CLICK)
+                                },
                                 colors = ButtonDefaults.buttonColors(containerColor = KathmanduCrimson),
-                                modifier = Modifier.border(1.dp, TiharMarigold, RoundedCornerShape(50))
+                                modifier = Modifier.border(1.2.dp, TiharMarigold, RoundedCornerShape(50))
                             ) {
-                                Text("Next", color = Color.White)
+                                Text("Next", color = Color.White, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Icon(
                                     imageVector = Icons.Default.ArrowForward,
@@ -334,11 +438,14 @@ fun BaghchalBoardScreen(
                             }
                         } else {
                             Button(
-                                onClick = { showTutorial = false },
+                                onClick = { 
+                                    showTutorial = false 
+                                    com.example.core.ui.HapticHelper.trigger(context, com.example.core.ui.GameHapticEvent.GAME_WIN)
+                                },
                                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32)),
-                                modifier = Modifier.border(1.dp, TiharMarigold, RoundedCornerShape(50))
+                                modifier = Modifier.border(1.2.dp, TiharMarigold, RoundedCornerShape(50))
                             ) {
-                                Text("Got It!", color = Color.White)
+                                Text("Got It!", color = Color.White, fontWeight = FontWeight.Bold)
                             }
                         }
                     }

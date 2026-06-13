@@ -7,10 +7,15 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -171,7 +177,9 @@ fun MainHubScreen(
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("${progress.coins} Coins 🏵️", color = TiharMarigold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                GoldenSparkleCoin(modifier = Modifier.size(20.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("${progress.coins} Coins", color = TiharMarigold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
         }
 
@@ -189,23 +197,14 @@ fun MainHubScreen(
                     .clickable { onNavigateToStore() }
                     .border(1.5.dp, TiharMarigold, RoundedCornerShape(12.dp)),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF131F35)),
-                elevation = CardDefaults.cardElevation(4.dp),
+                elevation = CardDefaults.cardElevation(6.dp),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Row(
                     modifier = Modifier.padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(KathmanduCrimson)
-                            .border(1.2.dp, TiharMarigold, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.ShoppingBag, contentDescription = "Shop", tint = Color.White, modifier = Modifier.size(18.dp))
-                    }
+                    NepaliStoreBazaarIcon(modifier = Modifier.size(36.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text("Store (पसल)", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 12.sp)
@@ -221,23 +220,14 @@ fun MainHubScreen(
                     .clickable { onNavigateToLeaderboard() }
                     .border(1.5.dp, TiharMarigold, RoundedCornerShape(12.dp)),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF131F35)),
-                elevation = CardDefaults.cardElevation(4.dp),
+                elevation = CardDefaults.cardElevation(6.dp),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Row(
                     modifier = Modifier.padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(KathmanduCrimson)
-                            .border(1.2.dp, TiharMarigold, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.EmojiEvents, contentDescription = "Leaderboard", tint = Color.White, modifier = Modifier.size(18.dp))
-                    }
+                    LeaderboardPodiumIcon(modifier = Modifier.size(36.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text("Champs (तह)", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 12.sp)
@@ -334,68 +324,84 @@ fun MainHubScreen(
     }
 }
 
-// Modular beautiful game action card item grid
+// Modular beautiful game action card item grid with custom vector icons & haptic hover pressing feedback
 @Composable
 fun GridGameCard(
     game: BoardGameItem,
     onClick: () -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.94f else 1.0f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+        label = "press_scale"
+    )
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .border(1.8.dp, TiharMarigold, RoundedCornerShape(16.dp)),
+            .scale(scale)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = androidx.compose.foundation.LocalIndication.current,
+                onClick = onClick
+            )
+            .border(2.dp, TiharMarigold, RoundedCornerShape(16.dp)),
         colors = CardDefaults.cardColors(containerColor = Color(0xFF131F35)),
         shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(8.dp)
+        elevation = CardDefaults.cardElevation(if (isPressed) 2.dp else 10.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+        Box(modifier = Modifier.fillMaxWidth()) {
+            // Background subtle Kathmandu Dhaka weave watermark
+            DhakaPatternBackground(
+                modifier = Modifier.matchParentSize(),
+                alpha = 0.04f
+            )
+
+            Column(
+                modifier = Modifier.padding(14.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(46.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(KathmanduCrimson),
-                    contentAlignment = Alignment.Center
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top
                 ) {
-                    Text(game.emoji, fontSize = 26.sp)
+                    HimalayanGameIcon(
+                        gameId = game.id,
+                        modifier = Modifier.size(54.dp)
+                    )
+                    
+                    Text(
+                        text = game.playersCount,
+                        fontSize = 10.sp,
+                        color = Color.LightGray,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(Color.White.copy(alpha = 0.08f))
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
                 }
                 
+                Spacer(modifier = Modifier.height(14.dp))
+                
                 Text(
-                    text = game.playersCount,
-                    fontSize = 10.sp,
-                    color = Color.LightGray,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(Color.White.copy(alpha = 0.08f))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                    text = game.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.White,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.sp
+                )
+                
+                Text(
+                    text = game.nepaliTranslation,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TiharMarigold,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium
                 )
             }
-            
-            Spacer(modifier = Modifier.height(14.dp))
-            
-            Text(
-                text = game.title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = Color.White,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 15.sp
-            )
-            
-            Text(
-                text = game.nepaliTranslation,
-                style = MaterialTheme.typography.bodySmall,
-                color = TiharMarigold,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium
-            )
         }
     }
 }

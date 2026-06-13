@@ -123,25 +123,16 @@ fun ProfileScreen(
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Interactive avatar display
+                // Interactive avatar display with high quality Dhaka silhouette
                 Box(
                     modifier = Modifier
-                        .size(92.dp)
+                        .size(100.dp)
                         .clip(CircleShape)
                         .background(KathmanduCrimson)
                         .border(4.dp, TiharMarigold, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = when (progress.selectedAvatar) {
-                            "avatar_dhaka_topi" -> "💂" // Bhadgaunle Dhaka Topi Avatar
-                            "avatar_sherpa_cap" -> "🏔️" // Sherpa climbing cap
-                            "avatar_kurta_royal" -> "🧘" // Royal kurta wearer
-                            "avatar_sari_festive" -> "🥻" // Crimson Sari wearer
-                            else -> "💂"
-                        },
-                        fontSize = 54.sp
-                    )
+                    NepaliProfileSilhouetteIcon(modifier = Modifier.size(76.dp))
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -209,7 +200,11 @@ fun ProfileScreen(
                             .border(1.2.dp, TiharMarigold, RoundedCornerShape(12.dp))
                             .padding(horizontal = 24.dp, vertical = 12.dp)
                     ) {
-                        Text("Coins (सिक्का)", color = TiharMarigold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            GoldenSparkleCoin(modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Coins (सिक्का)", color = TiharMarigold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(progress.coins.toString(), color = Color(0xFFFFD54F), fontSize = 24.sp, fontWeight = FontWeight.Black)
                     }
@@ -409,11 +404,15 @@ fun StoreScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.ShoppingBag, contentDescription = "Coins", tint = TiharMarigold)
+                    NepaliStoreBazaarIcon(modifier = Modifier.size(28.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Your Available Balance:", color = Color.White)
                 }
-                Text("${progress.coins} Coins 🏵️", color = TiharMarigold, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GoldenSparkleCoin(modifier = Modifier.size(22.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("${progress.coins} Coins", color = TiharMarigold, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                }
             }
         }
 
