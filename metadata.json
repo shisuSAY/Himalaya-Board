@@ -1,0 +1,6 @@
+{
+  "name": "Himalaya Board",
+  "description": "A visually stunning, culturally rich Nepali board game hub featuring Baghchal, Ludo, Snakes & Ladders, Tic Tac Toe, Sudoku, Marriage, and traditional art themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
